@@ -1,6 +1,6 @@
 "use client";
 
-import { SpeakerSimpleHigh, SpeakerSimpleLow, SpeakerSimpleSlash, X } from "@phosphor-icons/react";
+import { CornersIn, CornersOut, SpeakerSimpleHigh, SpeakerSimpleLow, SpeakerSimpleSlash, X } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -8,6 +8,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { CARDS, CASE_NUMBER, EXHIBITS, LINKS } from "../content";
 import type { CaseCard } from "../content";
 import { caseActions, caseStore, useCase } from "../store";
+import { fullscreen } from "./fullscreen";
 import { useCaseAudio } from "./useCaseAudio";
 
 // --- design tokens ---------------------------------------------------------
@@ -81,6 +82,13 @@ function usePrefersReducedMotion(): boolean {
     () => window.matchMedia(REDUCED_QUERY).matches,
     () => false,
   );
+}
+
+/** Whether fullscreen can be toggled here, and whether it is on. */
+function useFullscreen(): { supported: boolean; active: boolean } {
+  const supported = useSyncExternalStore(fullscreen.subscribe, fullscreen.supported, () => false);
+  const active = useSyncExternalStore(fullscreen.subscribe, fullscreen.active, () => false);
+  return { supported, active };
 }
 
 function useTypedText(text: string, instant: boolean, speedMs: number): { typed: string; done: boolean } {
@@ -201,7 +209,11 @@ function Intro() {
               <button
                 ref={buttonRef}
                 type="button"
-                onClick={() => caseStore.set({ entered: true })}
+                onClick={() => {
+                  // Phones lose a lot of the scene to the browser's toolbar; this click is the gesture fullscreen needs.
+                  if (window.matchMedia("(pointer: coarse)").matches) fullscreen.enter();
+                  caseStore.set({ entered: true });
+                }}
                 className="border border-[#d8cfbf]/60 px-6 py-3 text-sm tracking-[0.25em] text-[#ece4d4] uppercase transition-colors duration-200 hover:border-[#d8cfbf] hover:bg-[#d8cfbf] hover:text-[#050506] motion-reduce:transition-none"
               >
                 Open the case file
@@ -271,10 +283,12 @@ function Hud() {
   const audible = soundOn && volume > 0;
   const Icon = !audible ? SpeakerSimpleSlash : volume < 0.5 ? SpeakerSimpleLow : SpeakerSimpleHigh;
   const pct = Math.round(volume * 100);
+  const fs = useFullscreen();
+  const FsIcon = fs.active ? CornersIn : CornersOut;
 
   return (
     <header
-      className={`case-fade-in absolute inset-x-0 top-0 flex flex-col gap-1 p-4 text-[#d8cfbf] sm:flex-row sm:items-start sm:justify-between sm:p-6 ${TYPEWRITER} ${SHADOW}`}
+      className={`case-fade-in absolute inset-x-0 top-0 flex flex-col gap-1 p-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-[#d8cfbf] sm:flex-row sm:items-start sm:justify-between sm:p-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] short:pt-[max(0.5rem,env(safe-area-inset-top))] ${TYPEWRITER} ${SHADOW}`}
     >
       <p className="pt-1.5 text-[11px] tracking-[0.3em] text-[#d8cfbf]/70 uppercase sm:text-xs">{CASE_NUMBER}</p>
       <nav aria-label="Links" className="pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
@@ -312,6 +326,18 @@ function Hud() {
             style={{ "--fill": `${pct}%` } as CSSProperties}
           />
         </div>
+        {fs.supported ? (
+          <button
+            type="button"
+            aria-pressed={fs.active}
+            aria-label="Fullscreen"
+            title={fs.active ? "Exit fullscreen" : "Fullscreen"}
+            onClick={fs.active ? fullscreen.exit : fullscreen.enter}
+            className="-m-1.5 p-2 hover:text-[#ece4d4]"
+          >
+            <FsIcon size={18} weight="regular" aria-hidden="true" />
+          </button>
+        ) : null}
       </nav>
     </header>
   );
@@ -357,7 +383,20 @@ function HintBar() {
 
   let content: ReactNode;
   if (mode === "board") {
-    content = <p className="py-2">{hovered ? hovered.title : "Click a document to examine it"}</p>;
+    content = (
+      <p className="py-2">
+        {hovered ? (
+          hovered.title
+        ) : (
+          <>
+            <span className="pointer-coarse:hidden">Click</span>
+            <span className="hidden pointer-coarse:inline">Tap</span> a document to examine it
+            {/* Portrait screens show the board closer than it is wide (see CameraRig). */}
+            <span className="hidden portrait:inline"> · drag to look around</span>
+          </>
+        )}
+      </p>
+    );
   } else if (mode === "focus" && exhibit) {
     content = (
       <>
@@ -388,7 +427,7 @@ function HintBar() {
 
   return (
     <div
-      className={`case-fade-in absolute inset-x-0 bottom-0 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] ${transcriptOpen ? "max-sm:hidden sm:pr-[min(480px,92vw)]" : ""}`}
+      className={`case-fade-in absolute inset-x-0 bottom-0 flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] short:pb-[max(0.25rem,env(safe-area-inset-bottom))] ${transcriptOpen ? "max-sm:hidden sm:pr-[min(480px,92vw)]" : ""}`}
     >
       <div
         key={exhibit ? `${mode}-${exhibit.id}` : mode}

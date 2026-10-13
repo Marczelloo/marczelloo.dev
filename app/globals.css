@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Phones held sideways: little height to spare for chrome. */
+@custom-variant short (@media (max-height: 500px));
+
 :root {
   --background: #090912;
   --foreground: #f3f1fa;

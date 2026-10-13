@@ -9,7 +9,7 @@ const Scene = dynamic(() => import("./_scene/Scene"), { ssr: false });
 export default function CaseClient() {
   return (
     <>
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 touch-none">
         <Scene />
       </div>
       <Overlay />

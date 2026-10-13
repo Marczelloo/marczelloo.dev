@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Caveat, Courier_Prime, Special_Elite } from "next/font/google";
 import CaseClient from "./case/CaseClient";
 import { versionMetadata } from "./_data/seo";
@@ -13,6 +13,9 @@ export const metadata: Metadata = versionMetadata("case", {
     "An interactive 3D detective board. The projects, CV and contact details of Marcel Moskwa, a full-stack developer working with AI agents, are pinned up as evidence you can pick up, flip and read.",
   path: "/",
 });
+
+// Full-bleed scene: draw under the notch and rounded corners; the overlay pads by the safe areas.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 /** The entry page is the interactive case board; its intro offers the classic portfolio at /classic. */
 export default function Home() {

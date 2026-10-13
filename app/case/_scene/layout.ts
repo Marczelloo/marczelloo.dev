@@ -89,8 +89,13 @@ export const BOLT_LIGHT = {
 
 export const CAMERA = {
   board: { position: new THREE.Vector3(-0.8, 1.6, 3.3), target: new THREE.Vector3(-0.2, 1.48, 0) },
-  /** Board view for tall portrait screens: further back and centred on the board. */
-  boardPortrait: { position: new THREE.Vector3(-0.6, 1.5, 4.35), target: new THREE.Vector3(-0.6, 1.5, 0) },
+  /**
+   * Board view for tall portrait screens: square to the board and close enough that it
+   * is this many screens wide, dragged sideways to look around...
+   */
+  portraitZoom: 1.8,
+  /** ...but never taller than this share of the screen. */
+  portraitMaxFill: 0.62,
   intro: { position: new THREE.Vector3(-0.2, 1.75, 5.2), target: new THREE.Vector3(0.1, 1.6, 0) },
   /** Half of the horizontal angle the board view must fit, degrees. */
   halfWidthDeg: 35,
