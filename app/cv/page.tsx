@@ -14,6 +14,12 @@ const PERSONAL = {
   github: "github.com/Marczelloo",
   linkedin: "linkedin.com/in/marczelloo",
   website: "marczelloo.dev",
+  availability: "Dostępny od zaraz · pełny etat · zdalnie lub hybrydowo (Śląsk)",
+};
+
+/** CV-only periods for projects that are still being developed; the rest show their year from the project data. */
+const CV_PERIODS: Record<string, string> = {
+  mewbit: "2025–obecnie",
 };
 
 const PROFILE =
@@ -63,6 +69,7 @@ const CV_PROJECTS = ["agent-pets", "mewbit", "dashboard", "atlashub", "agent-rou
     const href = project.live ?? project.github!;
     return {
       name: project.name,
+      period: CV_PERIODS[slug] ?? project.year,
       href,
       meta: `${href.replace(/^https:\/\//, "")} | ${project.stack.slice(0, 3).join(", ")}`,
       description: project.summaryPl!,
@@ -134,6 +141,7 @@ export default function CVPage() {
               <ContactLink href={`https://${PERSONAL.website}`}>{PERSONAL.website}</ContactLink>
               <ContactLink href={`https://${PERSONAL.github}`}>{PERSONAL.github}</ContactLink>
               <ContactLink href={`https://${PERSONAL.linkedin}`}>{PERSONAL.linkedin}</ContactLink>
+              <span className="font-semibold text-ink sm:col-span-2 lg:col-span-3 print:col-span-3">{PERSONAL.availability}</span>
             </div>
           </header>
 
@@ -174,6 +182,7 @@ export default function CVPage() {
                         >
                           {project.meta}
                         </a>
+                        <time className="ml-auto font-mono text-xs text-ink/60 print:text-[6.3pt]">{project.period}</time>
                       </div>
                       <p className="mt-1.5 text-ink/80 print:mt-[0.6mm] print:text-[7.2pt] print:leading-[1.3]">{project.description}</p>
                     </article>
