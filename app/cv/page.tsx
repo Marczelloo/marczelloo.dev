@@ -124,7 +124,11 @@ export default function CVPage() {
                   {/* A highlighter stroke under the role; it simply disappears if a printer drops backgrounds. */}
                   <span
                     className="box-decoration-clone px-1"
-                    style={{ background: "linear-gradient(transparent 55%, var(--lime) 55%)" }}
+                    style={{
+                      // A solid band sized to the lower 45%, not a hard-stop gradient from transparent:
+                      // printed PDFs draw a dark line at that stop, which reads as a strike-through.
+                      background: "linear-gradient(var(--lime), var(--lime)) 0 100% / 100% 45% no-repeat",
+                    }}
                   >
                     {PERSONAL.role}
                   </span>
